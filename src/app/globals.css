@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --azul: #0077C8;
+  --azul-osc: #005B98;
+  --azul-tinta: #00456F;
+  --sol-turquesa: #4EC3E0;
+  --sol-verde: #A1C842;
+  --sol-naranja: #F68D2E;
+  --gris-corp: #8E9089;
+  --nube: #EEF6FC;
+  --nube2: #DCEEFB;
+  --linea: #CFE4F2;
+  --ok: #4B9E3A;
+  --error: #D64545;
+  --texto: #1D3547;
+  --texto-suave: #5A7184;
+}
+
+@theme inline {
+  --font-display: "Quicksand", sans-serif;
+  --font-sans: "Montserrat", sans-serif;
+}
+
+body {
+  font-family: "Montserrat", system-ui, -apple-system, sans-serif;
+  color: var(--texto);
+  background-color: var(--nube);
+  background-image: radial-gradient(
+      ellipse 60% 50% at 8% 12%,
+      rgba(78, 195, 224, 0.24) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 55% 50% at 92% 16%,
+      rgba(0, 119, 200, 0.16) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 50% 45% at 62% 92%,
+      rgba(78, 195, 224, 0.18) 0%,
+      transparent 60%
+    ),
+    linear-gradient(165deg, #f5fafe 0%, #e7f3fc 52%, #eef7fd 100%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4,
+button,
+label,
+.font-display {
+  font-family: "Quicksand", system-ui, sans-serif;
+}
+
+.afinia-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 24px 54px -24px rgba(0, 69, 111, 0.18),
+    0 6px 18px -8px rgba(0, 119, 200, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.afinia-glass {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 14px 36px -22px rgba(0, 69, 111, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.afinia-input {
+  width: 100%;
+  border-radius: 0.875rem;
+  border: 1.5px solid rgba(185, 215, 236, 0.85);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: var(--azul-tinta);
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.9375rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+
+.afinia-input::placeholder {
+  color: #9ab0c1;
+}
+
+.afinia-input:hover:not(:disabled):not(:focus) {
+  border-color: rgba(0, 119, 200, 0.55);
+  background-color: rgba(235, 246, 253, 0.88);
+  box-shadow: 0 0 0 3px rgba(0, 119, 200, 0.08);
+}
+
+.afinia-input:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3.5px rgba(0, 119, 200, 0.14);
+}
+
+.afinia-input-error {
+  border-color: var(--error) !important;
+  box-shadow: 0 0 0 3px rgba(214, 69, 69, 0.12) !important;
+}
+
+.afinia-input-ok {
+  border-color: var(--ok) !important;
+  background-color: rgba(248, 252, 247, 0.92);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-step {
+  animation: fadeSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
