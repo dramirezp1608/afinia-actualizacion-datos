@@ -419,7 +419,7 @@ export function RegistrationWizard() {
   const progressPercent = step === 4 ? 100 : (step / 3) * 100;
 
   return (
-    <div className="afinia-card rounded-3xl overflow-hidden w-full h-full flex flex-col">
+    <div className="afinia-card rounded-3xl overflow-hidden w-full min-w-0 h-full flex flex-col">
       {/* Top Progress Header */}
       <div className="border-b border-[#CFE4F2]/60 bg-white/50 px-4 sm:px-7 pt-4 sm:pt-5 pb-3.5 sm:pb-4">
         <div className="flex items-center justify-between gap-3">
@@ -751,10 +751,10 @@ export function RegistrationWizard() {
                   : "border-[#CFE4F2] bg-[#F8FBFE]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       smsOtp.verified
                         ? "bg-[#4B9E3A] text-white"
                         : "bg-[#E1F0FA] text-[#0077C8]"
@@ -766,12 +766,12 @@ export function RegistrationWizard() {
                       <Phone className="h-4 w-4" />
                     )}
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-display text-sm font-bold text-[#00456F]">
                       Celular (SMS)
                     </p>
                     {smsOtp.verified && (
-                      <p className="text-xs font-medium text-[#2F6E23]">
+                      <p className="text-xs font-medium text-[#2F6E23] break-words">
                         +57 {phone.slice(0, 3)} {phone.slice(3, 6)}{" "}
                         {phone.slice(6)} · Verificado
                       </p>
@@ -783,7 +783,7 @@ export function RegistrationWizard() {
                   <button
                     type="button"
                     onClick={() => setSmsOtp(INITIAL_OTP)}
-                    className="text-xs font-semibold text-[#0077C8] hover:underline cursor-pointer"
+                    className="shrink-0 text-xs font-semibold text-[#0077C8] hover:underline cursor-pointer"
                   >
                     Cambiar
                   </button>
@@ -903,10 +903,10 @@ export function RegistrationWizard() {
                   : "border-[#CFE4F2] bg-[#F8FBFE]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   <div
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
                       emailOtp.verified
                         ? "bg-[#4B9E3A] text-white"
                         : "bg-[#E1F0FA] text-[#0077C8]"
@@ -918,14 +918,15 @@ export function RegistrationWizard() {
                       <Mail className="h-4 w-4" />
                     )}
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-display text-sm font-bold text-[#00456F]">
                       Correo electrónico
                     </p>
                     {emailOtp.verified && (
-                      <p className="truncate text-xs font-medium text-[#2F6E23]">
-                        {email.trim()} · Verificado
-                      </p>
+                      <div className="text-xs font-medium text-[#2F6E23]">
+                        <p className="truncate">{email.trim()}</p>
+                        <p className="text-[11px] font-semibold">Verificado</p>
+                      </div>
                     )}
                   </div>
                 </div>

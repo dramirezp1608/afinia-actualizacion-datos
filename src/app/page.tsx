@@ -29,10 +29,10 @@ export default function HomePage() {
 
         {/* Mobile-first: Form appears first on mobile; equal 50/50 side-by-side on desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 items-stretch">
-          <div className="order-1 lg:order-2 flex">
+          <div className="order-1 lg:order-2 flex min-w-0">
             <RegistrationWizard />
           </div>
-          <div className="order-2 lg:order-1 flex">
+          <div className="order-2 lg:order-1 flex min-w-0">
             <LandingInfo />
           </div>
         </div>
