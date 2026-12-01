@@ -1038,24 +1038,24 @@ export function RegistrationWizard() {
             </div>
 
             {/* Navigation */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 pt-1 items-stretch">
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#CFE4F2] bg-white px-4 py-3.5 font-display text-sm font-bold text-[#005B98] hover:bg-[#F2F8FC] transition-colors cursor-pointer"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#CFE4F2] bg-white px-3 py-3 font-display text-sm font-bold text-[#005B98] hover:bg-[#F2F8FC] transition-colors cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4 shrink-0" />
                 Volver
               </button>
               <button
                 type="button"
                 disabled={!canContinueStep2}
                 onClick={() => setStep(3)}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-base font-bold text-white shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 hover:brightness-105"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-3 font-display text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 hover:brightness-105"
                 style={{ backgroundColor: "var(--azul)" }}
               >
                 Continuar
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -1115,7 +1115,7 @@ export function RegistrationWizard() {
                       setReferralFromUrl(false);
                     }}
                     placeholder="Ingresa el código de referido"
-                    className={`afinia-input px-3.5 py-2.5 text-sm font-semibold uppercase tracking-wider ${
+                    className={`afinia-input px-3.5 py-2.5 text-sm font-semibold uppercase tracking-wider placeholder:normal-case placeholder:tracking-normal placeholder:font-normal ${
                       normalizedRef && !isReferralValid
                         ? "afinia-input-error"
                         : normalizedRef && isReferralValid
@@ -1215,31 +1215,31 @@ export function RegistrationWizard() {
             )}
 
             {/* Navigation & Submit */}
-            <div className="flex items-center gap-3 pt-1">
+            <div className="grid grid-cols-2 gap-2.5 pt-1 items-stretch">
               <button
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={submitting}
-                className="inline-flex items-center justify-center gap-1.5 rounded-2xl border border-[#CFE4F2] bg-white px-4 py-3.5 font-display text-sm font-bold text-[#005B98] hover:bg-[#F2F8FC] transition-colors cursor-pointer"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl border border-[#CFE4F2] bg-white px-3 py-3 font-display text-xs sm:text-sm font-bold text-[#005B98] hover:bg-[#F2F8FC] transition-colors cursor-pointer"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4 shrink-0" />
                 Volver
               </button>
               <button
                 id="finish"
                 type="submit"
                 disabled={!canSubmit}
-                className="flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-base font-bold text-white shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 hover:brightness-105"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-3 font-display text-xs sm:text-sm font-bold text-white shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 hover:brightness-105 text-center leading-tight"
                 style={{ backgroundColor: "var(--azul)" }}
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Guardando registro...
+                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                    Guardando...
                   </>
                 ) : (
                   <>
-                    <ShieldCheck className="h-4 w-4" />
+                    <ShieldCheck className="hidden sm:inline-block h-4 w-4 shrink-0" />
                     Finalizar y participar
                   </>
                 )}
