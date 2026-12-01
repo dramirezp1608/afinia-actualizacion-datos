@@ -35,6 +35,14 @@ import {
 } from "@/lib/staticDemo";
 
 const IS_STATIC_DEMO = process.env.NEXT_PUBLIC_STATIC_DEMO === "true";
+const PRIVACY_POLICY_URL =
+  process.env.NEXT_PUBLIC_PRIVACY_POLICY_URL ||
+  "https://www.afinia.com.co/politica-de-tratamiento-de-datos";
+const RIDE_TERMS_URL =
+  process.env.NEXT_PUBLIC_RIDE_TERMS_URL ||
+  "https://www.afinia.com.co/terminos-y-condiciones-ride";
+const POINTS_PORTAL_URL =
+  process.env.NEXT_PUBLIC_POINTS_PORTAL_URL || "https://www.afinia.com.co/";
 import type {
   ContractValidationResponse,
   CtaProfileVariant,
@@ -134,6 +142,7 @@ export function RegistrationWizard() {
   // Step 3 state
   const [hasReferral, setHasReferral] = useState<boolean>(false);
   const [referralCode, setReferralCode] = useState("");
+  const [referralFromUrl, setReferralFromUrl] = useState(false);
   const [c1Privacy, setC1Privacy] = useState(false);
   const [c3Terms, setC3Terms] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -142,6 +151,18 @@ export function RegistrationWizard() {
   // Step 4 (Confirmation) state
   const [result, setResult] = useState<RegistrationResponse | null>(null);
   const [copied, setCopied] = useState(false);
+
+  // Detectar parámetro ?ref= en la URL para precargar el código de referido
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const refParam = (params.get("ref") ?? "").trim().toUpperCase().slice(0, 9);
+    if (refParam) {
+      setHasReferral(true);
+      setReferralCode(refParam);
+      setReferralFromUrl(true);
+    }
+  }, []);
 
   // Cooldown timers for SMS & Email OTP
   useEffect(() => {
@@ -376,10 +397,18 @@ export function RegistrationWizard() {
     }
   };
 
+  const shareReferralUrl = (() => {
+    if (!result) return "";
+    if (typeof window !== "undefined") {
+      return `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(result.referralCode)}`;
+    }
+    return result.referralUrl;
+  })();
+
   const handleCopyReferral = async () => {
-    if (!result) return;
+    if (!shareReferralUrl) return;
     try {
-      await navigator.clipboard.writeText(result.referralUrl);
+      await navigator.clipboard.writeText(shareReferralUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2200);
     } catch {
@@ -387,33 +416,12 @@ export function RegistrationWizard() {
     }
   };
 
-  const handleReset = () => {
-    setStep(1);
-    setStep1Attempted(false);
-    setNic("");
-    setNicResult(null);
-    setRole("");
-    setDocumentType("CC");
-    setDocumentNumber("");
-    setFullName("");
-    setPhone("");
-    setSmsOtp(INITIAL_OTP);
-    setEmail("");
-    setEmailOtp(INITIAL_OTP);
-    setHasReferral(false);
-    setReferralCode("");
-    setC1Privacy(false);
-    setC3Terms(false);
-    setSubmitError("");
-    setResult(null);
-  };
-
   const progressPercent = step === 4 ? 100 : (step / 3) * 100;
 
   return (
     <div className="afinia-card rounded-3xl overflow-hidden w-full h-full flex flex-col">
       {/* Top Progress Header */}
-      <div className="border-b border-[#CFE4F2]/60 bg-white/50 px-5 sm:px-7 pt-5 pb-4">
+      <div className="border-b border-[#CFE4F2]/60 bg-white/50 px-4 sm:px-7 pt-4 sm:pt-5 pb-3.5 sm:pb-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="font-display text-xs font-bold uppercase tracking-wider text-[#0077C8]">
@@ -488,7 +496,7 @@ export function RegistrationWizard() {
       </div>
 
       {/* Form Content */}
-      <div className="flex-1 p-5 sm:p-7">
+      <div className="flex-1 p-4 sm:p-7">
         {/* ======================== PASO 1 ======================== */}
         {step === 1 && (
           <div className="animate-step space-y-5">
@@ -523,7 +531,7 @@ export function RegistrationWizard() {
                   maxLength={7}
                   value={nic}
                   onChange={(e) => handleNicChange(e.target.value)}
-                  placeholder="Ej. 7777777"
+                  placeholder="Ingresa los 7 dígitos de tu NIC"
                   className={`afinia-input px-4 py-3 pr-11 font-semibold tracking-wider ${
                     nicResult
                       ? nicResult.valid
@@ -721,7 +729,7 @@ export function RegistrationWizard() {
               }`}
               style={{ backgroundColor: "var(--azul)" }}
             >
-              Continuar a verificación
+              Siguiente
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -1045,7 +1053,7 @@ export function RegistrationWizard() {
                 className="flex flex-1 items-center justify-center gap-2 rounded-2xl px-5 py-3.5 font-display text-base font-bold text-white shadow-sm transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 hover:brightness-105"
                 style={{ backgroundColor: "var(--azul)" }}
               >
-                Último paso
+                Continuar
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -1081,6 +1089,7 @@ export function RegistrationWizard() {
                     onClick={() => {
                       setHasReferral(false);
                       setReferralCode("");
+                      setReferralFromUrl(false);
                     }}
                     className={`rounded-lg px-3.5 py-1.5 font-display text-xs font-bold transition-all cursor-pointer ${
                       !hasReferral
@@ -1100,10 +1109,11 @@ export function RegistrationWizard() {
                     type="text"
                     maxLength={9}
                     value={referralCode}
-                    onChange={(e) =>
-                      setReferralCode(e.target.value.toUpperCase())
-                    }
-                    placeholder="Ej. AFN-3K9P2"
+                    onChange={(e) => {
+                      setReferralCode(e.target.value.toUpperCase());
+                      setReferralFromUrl(false);
+                    }}
+                    placeholder="Ingresa el código de referido"
                     className={`afinia-input px-3.5 py-2.5 text-sm font-semibold uppercase tracking-wider ${
                       normalizedRef && !isReferralValid
                         ? "afinia-input-error"
@@ -1114,7 +1124,12 @@ export function RegistrationWizard() {
                   />
                   {normalizedRef && !isReferralValid ? (
                     <p className="text-xs text-[#D64545]">
-                      El código debe tener el formato AFN-XXXXX (ej. AFN-3K9P2).
+                      El código debe tener el formato AFN-XXXXX.
+                    </p>
+                  ) : referralFromUrl ? (
+                    <p className="text-[11px] font-medium text-[#2F6E23]">
+                      Código precargado automáticamente desde tu enlace de
+                      invitación.
                     </p>
                   ) : (
                     <p className="text-[11px] text-[#6B8194]">
@@ -1125,45 +1140,71 @@ export function RegistrationWizard() {
               )}
             </div>
 
-            {/* 2 Required Consents */}
+            {/* 2 Required Consents with Policy Hyperlinks */}
             <div className="space-y-2.5">
               <p className="font-display text-sm font-bold text-[#00456F]">
                 Autorizaciones para completar tu registro *
               </p>
 
-              {[
-                {
-                  id: "c1",
-                  checked: c1Privacy,
-                  onChange: setC1Privacy,
-                  text: "Autorizo el tratamiento de mis datos personales conforme a la Política de Privacidad de Afinia.",
-                },
-                {
-                  id: "c3",
-                  checked: c3Terms,
-                  onChange: setC3Terms,
-                  text: "Autorizo los Términos y Condiciones de la campaña RIDE de Afinia y el programa de puntos.",
-                },
-              ].map((item) => (
-                <label
-                  key={item.id}
-                  htmlFor={item.id}
-                  className={`flex items-start gap-3 rounded-xl border p-3.5 text-xs leading-relaxed transition-colors cursor-pointer ${
-                    item.checked
-                      ? "border-[#0077C8] bg-[#F2F8FC] text-[#00456F]"
-                      : "border-[#CFE4F2] bg-white text-[#4B6375] hover:bg-[#FAFDFE]"
-                  }`}
-                >
-                  <input
-                    id={item.id}
-                    type="checkbox"
-                    checked={item.checked}
-                    onChange={(e) => item.onChange(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0077C8] cursor-pointer"
-                  />
-                  <span>{item.text}</span>
-                </label>
-              ))}
+              <label
+                htmlFor="c1"
+                className={`flex items-start gap-3 rounded-xl border p-3.5 text-xs leading-relaxed transition-colors cursor-pointer ${
+                  c1Privacy
+                    ? "border-[#0077C8] bg-[#F2F8FC] text-[#00456F]"
+                    : "border-[#CFE4F2] bg-white text-[#4B6375] hover:bg-[#FAFDFE]"
+                }`}
+              >
+                <input
+                  id="c1"
+                  type="checkbox"
+                  checked={c1Privacy}
+                  onChange={(e) => setC1Privacy(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0077C8] cursor-pointer"
+                />
+                <span>
+                  Autorizo el tratamiento de mis datos personales conforme a la{" "}
+                  <a
+                    href={PRIVACY_POLICY_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-[#0077C8] underline underline-offset-2 hover:text-[#00456F]"
+                  >
+                    Política de Tratamiento de Datos de Afinia
+                  </a>
+                  .
+                </span>
+              </label>
+
+              <label
+                htmlFor="c3"
+                className={`flex items-start gap-3 rounded-xl border p-3.5 text-xs leading-relaxed transition-colors cursor-pointer ${
+                  c3Terms
+                    ? "border-[#0077C8] bg-[#F2F8FC] text-[#00456F]"
+                    : "border-[#CFE4F2] bg-white text-[#4B6375] hover:bg-[#FAFDFE]"
+                }`}
+              >
+                <input
+                  id="c3"
+                  type="checkbox"
+                  checked={c3Terms}
+                  onChange={(e) => setC3Terms(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#0077C8] cursor-pointer"
+                />
+                <span>
+                  Autorizo los{" "}
+                  <a
+                    href={RIDE_TERMS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-[#0077C8] underline underline-offset-2 hover:text-[#00456F]"
+                  >
+                    Términos y Condiciones de la campaña RIDE de Afinia
+                  </a>{" "}
+                  y el programa de puntos.
+                </span>
+              </label>
             </div>
 
             {submitError && (
@@ -1198,7 +1239,7 @@ export function RegistrationWizard() {
                 ) : (
                   <>
                     <ShieldCheck className="h-4 w-4" />
-                    Completar registro
+                    Finalizar y participar
                   </>
                 )}
               </button>
@@ -1217,10 +1258,6 @@ export function RegistrationWizard() {
               <div>
                 <p className="font-display text-lg font-bold text-[#00456F]">
                   ¡Gracias, {fullName.trim().split(" ")[0]}!
-                </p>
-                <p className="text-xs text-[#5A7184] mt-0.5">
-                  Contrato NIC <strong>{nic}</strong> actualizado · ID{" "}
-                  <span className="font-mono">{result.registrationId}</span>
                 </p>
               </div>
 
@@ -1253,7 +1290,7 @@ export function RegistrationWizard() {
 
               <div className="flex items-center gap-2 rounded-xl bg-white border border-[#CFE4F2] px-3 py-2 text-xs text-[#00456F]">
                 <span className="truncate flex-1 font-medium">
-                  {result.referralUrl.replace("https://", "")}
+                  {shareReferralUrl.replace(/^https?:\/\//, "")}
                 </span>
               </div>
 
@@ -1277,7 +1314,7 @@ export function RegistrationWizard() {
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `¡Actualiza tus datos con Afinia y gana puntos! Usa mi enlace: ${result.referralUrl}`
+                    `¡Actualiza tus datos con Afinia y gana puntos! Usa mi enlace: ${shareReferralUrl}`
                   )}`}
                   target="_blank"
                   rel="noreferrer"
@@ -1299,13 +1336,15 @@ export function RegistrationWizard() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleReset}
-              className="w-full rounded-xl border border-[#CFE4F2] py-2.5 font-display text-xs font-bold text-[#5A7184] hover:bg-[#F2F8FC] hover:text-[#00456F] transition-colors cursor-pointer"
+            <a
+              href={POINTS_PORTAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#CFE4F2] bg-white/80 py-3 font-display text-xs sm:text-sm font-bold text-[#005B98] hover:bg-[#F2F8FC] hover:text-[#00456F] transition-colors"
             >
-              Iniciar nueva actualización
-            </button>
+              <Sparkles className="h-4 w-4 text-[#F68D2E]" />
+              Consultar mis puntos
+            </a>
           </div>
         )}
       </div>
@@ -1334,7 +1373,7 @@ function DynamicCtaCard({
               Factura disponible
             </span>
             <p className="font-display text-base font-bold">
-              Paga tu factura en línea con PSE
+              Paga tu factura en línea con PSE y gana más puntos
             </p>
             <p className="text-xs text-white/85">
               Saldo actual estimado: <strong>{balance}</strong> · Sin filas ni

@@ -32,7 +32,7 @@ const RIDE_STEPS = [
 
 export function LandingInfo() {
   return (
-    <section className="afinia-card rounded-3xl h-full flex flex-col px-6 py-7 sm:px-8 sm:py-8">
+    <section className="afinia-card rounded-3xl w-full h-full flex flex-col px-5 py-6 sm:px-8 sm:py-8">
       <div className="mb-4 pb-4 border-b border-[#0077C8]/10">
         <p className="font-display text-xs font-bold uppercase tracking-wider text-[#0077C8]">
           Cómo funciona

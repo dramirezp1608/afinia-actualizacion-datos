@@ -67,7 +67,7 @@ export function OtpInput({
   };
 
   return (
-    <div className="grid grid-cols-6 gap-2 sm:gap-2.5">
+    <div className="grid grid-cols-6 gap-1.5 sm:gap-2.5">
       {digits.map((digit, index) => (
         <input
           key={index}
